@@ -329,6 +329,39 @@ fi
 
 ---
 
+## Contribution follow-up (issues and pull requests submitted by the user)
+
+Issues and pull requests submitted by the user do not depend on a second reminder. At session start, and after a submission in the session, Con takes over the follow-up immediately and continues until merged, closed, or not planned.
+
+### Discover the items to follow
+
+```bash
+gh search issues --author=@me --state=open --limit 10 --sort updated
+gh search prs --author=@me --state=open --limit 10 --sort updated
+```
+
+Follow only items the user submitted or joined; ignore the rest. When the session start already injected a list, use that list.
+
+### What to follow
+
+- Pull requests: wait for CI, read reviews, and locate failures. Fix problems in this PR on the author's own feature branch and push. For unrelated failures, attach evidence and do not count them as passing.
+- Issues: follow up on new replies, state changes, or maintainer requests. When code changes are needed, use the existing task flow (Amy → Bob → Con); do not bypass it.
+- End: after the item is merged, closed, or not planned, stop the follow-up and report one conclusion to the user.
+
+### Autonomy limits
+
+- Do not require the user to remind you again, and do not wait silently. Every follow-up round gives a conclusion or the next step.
+- Modify only the user's own branch. For repositories without write access, follow up read-only.
+- Follow-up does not relax merging: only Con merges, and the existing conditions (approval, green CI, no conflicts) still apply.
+- When a change exceeds the declared risk tier or needs extra permission, stop and return to Amy.
+- Do not use subagents.
+
+### Lifecycle
+
+Follow-up is a session-level duty. It does not run in the background without a session. When a submission happens outside a session, the next session start catches it up.
+
+---
+
 ## Post-merge monitoring and rollback
 
 1. After merging, confirm the default branch CI is green; if it is red, revert immediately or open a fix PR, and do not leave the regression to the user.
