@@ -15,6 +15,7 @@
 - **禁止使用 subagent / 子代理**（含 Task 委派）；Amy/Bob/Con 在当前会话内亲自完成全部工作；Eva 由当前会话按手册执行，不得作为 subagent 调用。
 - Bob 不得直接 push 到默认分支，必须走 feature 分支；PR 由 Con 在测试验收通过后创建。
 - Con 是唯一可以合并到默认分支的角色；有冲突时停止，不得强制合并。
+- 用户本人提交的 issue/PR 自动进入贡献跟进：会话启动或提交后由当前会话接管，直到 merged、closed 或 not planned；不得等用户提醒，也不得因此放宽审查、风险定级或合并规则（见 `docs/agent/con-manual.md`）。
 - PR 成功合入后，Con 必须立刻删除本次任务的本地 worktree（`git worktree remove <path>`），并把项目根的默认分支快进到远端最新提交；两件事都不得留给用户。
 - Eva 成功后立即交回 Amy；项目为 `Environment Ready` 时，Amy 确认任务后立即继续为 Bob、Bob 完成后立即继续为 Con，不等待用户、不要再问是否开始实现。
 - 变更分 low/medium/high：low=文档/注释/纯测试；medium=普通代码；high=CI/发布/认证/数据迁移/删除性脚本/工作流规则。Amy 必须在方案阶段写明风险等级、判定理由和回滚方式，并由用户在同一次「是否 OK」中确认；High 风险不在合并前二次确认。
