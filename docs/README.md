@@ -11,6 +11,7 @@
 | `agent/eva-manual.md` | Eva：环境准入、检查命令、状态与失败处理 |
 | `agent/con-manual.md` | Con：测试验收、审查、PR、CI、合并、worktree 清理 |
 | `agent/review-manual.md` | 分层审查、安全审查、风险审批、回滚与复盘 |
+| `dual-agent.md` | 双 Agent 适配：角色映射、报告协议、恢复重试与实测边界 |
 | `../REVIEW.md` | 本手册仓库的审查重点与高风险路径 |
 
 ## 阅读顺序
