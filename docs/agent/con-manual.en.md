@@ -340,13 +340,13 @@ gh search issues --author=@me --state=open --limit 10 --sort updated
 gh search prs --author=@me --state=open --limit 10 --sort updated
 ```
 
-Follow only items the user submitted or joined; ignore the rest. When the session start already injected a list, use that list.
+Follow only items the user submitted or joined; ignore the rest. When the session start already injected a list, use that list. The startup list contains only open items; items already merged or closed that still have a local worktree are handled by "Reconcile at session start" under "Clean up the worktree after the PR".
 
 ### What to follow
 
 - Pull requests: wait for CI, read reviews, and locate failures. Fix problems in this PR on the author's own feature branch and push. For unrelated failures, attach evidence and do not count them as passing.
 - Issues: follow up on new replies, state changes, or maintainer requests. When code changes are needed, use the existing task flow (Amy → Bob → Con); do not bypass it.
-- End: after the item is merged, closed, or not planned, stop the follow-up and report one conclusion to the user.
+- End: after the item is merged, closed, or not planned, stop the follow-up and report one conclusion to the user. For a pull request, also clean up the task's local worktree and fast-forward the default branch per "Clean up the worktree after the PR", even when a maintainer or someone else merged or closed it.
 
 ### Autonomy limits
 
@@ -374,7 +374,22 @@ Follow-up is a session-level duty. It does not run in the background without a s
 
 ## Clean up the worktree after the PR
 
-After the PR **merges successfully** (`state=merged`), Con **must immediately** delete this task's local worktree; do not leave it to the user and do not wait for the next conversation. When the merge fails, there is a conflict, or CI is not green, **keep** the worktree so Bob can keep fixing.
+After the PR **merges successfully** (`state=merged`) or is **closed** (`state=closed`), Con **must immediately** delete this task's local worktree; do not leave it to the user and do not wait for the next conversation. **Whoever merged or closed it** (including a maintainer or another collaborator acting directly), cleanup belongs to Con; someone else's action does not remove that duty. When the merge fails, there is a conflict, or CI is not green, **keep** the worktree so Bob can keep fixing.
+
+### Reconcile at session start
+
+When a session starts (including contribution follow-up) in a project, Con checks the existing worktrees and their PR states at the repository's project root:
+
+```bash
+# List local worktrees
+git worktree list
+# Look up the PR state for a branch (merged / closed / open)
+gh pr list --head <branch> --state all --limit 1 --json number,state,mergedAt
+```
+
+- When the PR is merged or closed, clean up per this section.
+- When the PR is still open, has no PR, or the worktree has uncommitted changes, keep it and report it; do not delete it (uncommitted changes may be Bob's work in progress).
+- Do not guess the state from the branch name; use the state `gh pr list` returns.
 
 Run at the **project root of the repository that owns the task** (not the worktree directory itself):
 
@@ -390,11 +405,12 @@ git worktree remove <worktree-path>
 git switch <default-branch>
 git pull --ff-only
 # Stop and report when there are uncommitted changes or the history diverged; never force an overwrite
-# The remote branch was deleted by --delete-branch; if a local branch remains, use -D
+# After the merged remote branch is deleted by --delete-branch, remove a leftover local branch with -D
 git branch -D feature/<short-description>
+# When a PR is closed without merging, delete the local branch only if its tip is pushed to the remote; otherwise keep it and report
 ```
 
-Cleanup belongs to Con, not Bob and not the user. After cleanup, the main working copy must sit on the latest commit of the default branch; a copy left on an old commit starts the next task without the merged changes.
+Cleanup belongs to Con, not Bob and not the user. After cleanup, the main working copy must sit on the latest commit of the default branch; a copy left on an old commit starts the next task without the merged changes. List every kept worktree and the reason (PR still open, no PR, or uncommitted changes) in the report for that round.
 
 ---
 

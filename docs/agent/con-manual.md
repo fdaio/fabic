@@ -338,13 +338,13 @@ gh search issues --author=@me --state=open --limit 10 --sort updated
 gh search prs --author=@me --state=open --limit 10 --sort updated
 ```
 
-只跟进用户本人提交或参与的条目；其余忽略。会话启动时已注入清单的，直接使用该清单。
+只跟进用户本人提交或参与的条目；其余忽略。会话启动时已注入清单的，直接使用该清单。启动清单只含 open 条目；已合入或已关闭但仍有本地 worktree 的条目按「PR 完成后清理 worktree」的「会话启动时核对」处理。
 
 ### 跟进内容
 
 - PR：等 CI、读 review、定位失败。属本 PR 的问题，在作者自己的 feature 分支修复并 push；无关失败附证据，不记作通过。
 - Issue：有新回复、状态变化或维护者要求时跟进。需要改代码时走现有任务流程（Amy → Bob → Con），不绕过。
-- 结束：条目 merged、closed 或 not planned 后停止跟进，向用户汇报一次结论。
+- 结束：条目 merged、closed 或 not planned 后停止跟进，向用户汇报一次结论。PR 条目还须按「PR 完成后清理 worktree」清理该任务的本地 worktree 并快进默认分支，即使合入或关闭由维护者或他人完成。
 
 ### 自主边界
 
@@ -372,7 +372,22 @@ gh search prs --author=@me --state=open --limit 10 --sort updated
 
 ## PR 完成后清理 worktree
 
-PR **成功合入**（`state=merged`）之后，Con **必须立刻**删掉本次任务的本地 worktree，不得留给用户、也不得等下一轮对话。合入失败、有冲突、或 CI 未通过时**保留** worktree，供 Bob 继续修。
+PR **成功合入**（`state=merged`）或**已关闭**（`state=closed`）之后，Con **必须立刻**删掉本次任务的本地 worktree，不得留给用户、也不得等下一轮对话。**不论合入或关闭由谁完成**（包括维护者或其他协作者直接操作），清理都由 Con 负责；他人的操作不会免去清理。合入失败、有冲突、或 CI 未通过时**保留** worktree，供 Bob 继续修。
+
+### 会话启动时核对
+
+会话启动（含贡献跟进）进入一个项目时，Con 在仓库的项目根核对现有 worktree 与对应 PR 的状态：
+
+```bash
+# 列出本地 worktree
+git worktree list
+# 按分支查询对应 PR 的状态（merged / closed / open）
+gh pr list --head <branch> --state all --limit 1 --json number,state,mergedAt
+```
+
+- 对应 PR 为 merged 或 closed 的，按本节步骤清理。
+- PR 仍 open、没有对应 PR、或有未提交改动的，保留并报告，不得删除（未提交改动可能是 Bob 正在进行的任务）。
+- 不要凭分支名猜测状态；以 `gh pr list` 返回的状态为准。
 
 在**该任务所属仓库的项目根**（不是 worktree 目录本身）执行：
 
@@ -388,11 +403,12 @@ git worktree remove <worktree-path>
 git switch <default-branch>
 git pull --ff-only
 # 有未提交改动或历史分叉时停止并报告，不得强制覆盖
-# 远端分支已随 --delete-branch 删除;若本地残留,用 -D
+# 已合入的远端分支随 --delete-branch 删除后,本地残留用 -D 清理
 git branch -D feature/<short-description>
+# PR 未合入就关闭时,仅当分支 tip 已推送到远端才删除本地分支;否则保留并报告
 ```
 
-清理属于 Con 职责，不是 Bob、也不是用户。清理后主工作目录必须停在默认分支的最新提交；停在旧提交时，下一次基于默认分支开工就会缺少已合入的变更。
+清理属于 Con 职责，不是 Bob、也不是用户。清理后主工作目录必须停在默认分支的最新提交；停在旧提交时，下一次基于默认分支开工就会缺少已合入的变更。被保留的 worktree 要在本轮报告中列出 worktree 与原因（PR 仍 open、缺少 PR 或有未提交改动）。
 
 ---
 
