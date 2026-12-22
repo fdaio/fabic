@@ -16,7 +16,7 @@
 - Bob 不得直接 push 到默认分支，必须走 feature 分支；PR 由 Con 在测试验收通过后创建。
 - Con 是唯一可以合并到默认分支的角色；有冲突时停止，不得强制合并。
 - 用户本人提交的 issue/PR 自动进入贡献跟进：会话启动或提交后由当前会话接管，直到 merged、closed 或 not planned；不得等用户提醒，也不得因此放宽审查、风险定级或合并规则（见 `docs/agent/con-manual.md`）。
-- PR 成功合入后，Con 必须立刻删除本次任务的本地 worktree（`git worktree remove <path>`），并把项目根的默认分支快进到远端最新提交；两件事都不得留给用户。
+- PR 无论由谁合入或关闭，Con 都必须立刻删除本次任务的本地 worktree（`git worktree remove <path>`），并把项目根的默认分支快进到远端最新提交；两件事都不得留给用户。会话启动时核对现有任务 worktree，对应 PR 已 merged/closed 的立即清理；PR 仍 open、无对应 PR 或有未提交改动的保留并报告（见 `docs/agent/con-manual.md`）。
 - Eva 成功后立即交回 Amy；项目为 `Environment Ready` 时，Amy 确认任务后立即继续为 Bob、Bob 完成后立即继续为 Con，不等待用户、不要再问是否开始实现。
 - 变更分 low/medium/high：low=文档/注释/纯测试；medium=普通代码；high=CI/发布/认证/数据迁移/删除性脚本/工作流规则。Amy 必须在方案阶段写明风险等级、判定理由和回滚方式，并由用户在同一次「是否 OK」中确认；High 风险不在合并前二次确认。
 - 批准只对当前 commit 有效；新 commit 必须重新审查。Con 发现实际 diff 超出 Amy 声明的风险等级时，停止并交回 Amy 重新定级确认，不得在合并前临时问用户。
