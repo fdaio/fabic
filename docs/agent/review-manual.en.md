@@ -10,15 +10,16 @@ This file explains the layered review process for agent collaboration. The hard 
 - Automated checks handle most of the reading; human attention goes to risk, direction, and trade-offs.
 - Review is continuous: self-check before implementation, review at the PR, monitoring after merge.
 - Evidence first: commands, output, `file:line`; "looks fine" is not accepted.
+- **Do not substitute static judgment for runtime verification.** Reading the diff or code, inspecting a merge-tree, and relying on CI from an old base are clues only, not evidence for passing or `No findings`; conclusions about runtime behavior, regression tests, full-package tests, and CI must come from execution or verified output. When something cannot run, state that it is unverified and why.
 
 ## 1. Seven-layer process
 
 | Layer | Where | Blocking condition |
 |----|------|----------|
 | 1. Pre-implementation self-check | Bob runs the check commands defined by project documentation, reads the diff himself, and fills the PR template | No real output, or the diff exceeds Amy's scope |
-| 2. PR review | Con reads the target repository's `REVIEW.md` (if present), Amy's task record, and the PR intent, then the diff | A finding is not fixed or answered |
+| 2. PR review | Con reads the target repository's `REVIEW.md` (if present), Amy's task record, and the PR intent, then the diff | A finding is not fixed or answered, or runtime verification is missing |
 | 3. Security review | Con performs the security checklist separately | An unresolved `Security` finding |
-| 4. Automated checks | Project CI; without CI, Con runs local checks | Any job is red, no checks were triggered, or there is no reproducible evidence |
+| 4. Automated checks | Project CI; without CI, Con runs local checks | Any job is red, no checks were triggered, there is no reproducible evidence, or only old-base results are reused |
 | 5. Risk approval | Amy classifies during the proposal stage and confirms with "is it OK"; Con checks the actual diff | High risk was not confirmed in Amy's stage, or the actual diff is higher than the tier |
 | 6. Merge and rollback | Update base, rerun CI, verify the approved SHA, monitor after merge | Base is behind, approval is stale, or default-branch CI is red |
 | 7. Retrospective | 3-round convergence, fix recurring issues at the source, turn incidents into evals | The same PR has not converged after more than 3 rounds |
@@ -41,10 +42,11 @@ Con is the pre-merge reviewer and does not use subagents. To reduce anchoring:
 2. Read Bob's implementation notes last; do not replace code evidence with implementation rationale.
 3. Check four things: whether it solves the problem in the PR description, whether it fits the system, whether it breaks other paths, and whether a bug fix addresses the root cause.
 4. Give each code finding a `file:line` and a classification: `Important`, `Nit`, `Pre-existing`, `Security`; for process issues, give the specific command or missing item.
-5. Start the summary with counts, e.g. `3 findings (1 Important, 2 Nit)`; write `No findings` when there are none.
+5. Start the summary with counts, e.g. `3 findings (1 Important, 2 Nit)`; write `No findings` only when there are no findings and runtime verification is complete.
 6. Every finding must be fixed or explained in the thread; no unresolved threads may remain before merge.
 7. Mark pure style issues as `Nit`; they do not block. Do not manufacture findings to look thorough.
 8. Do not repeat findings that are already fixed or answered.
+9. Do not replace runtime verification with static reading: the diff, code, and a merge-tree only provide clues. Behavior changes, bug fixes, regression tests, full-package tests, and CI conclusions must be actually run or have their commands and output verified against the current base; do not write `No findings` or "passing" from static judgment alone. When something cannot run, mark it unverified explicitly and state why.
 
 ## 4. Security review (blocking)
 
@@ -66,6 +68,8 @@ If any item cannot be ruled out, mark `Security` and block the merge. False posi
 - If the project has CI, it must be fully green on the PR; when no checks trigger, Con first inspects the target repository's CI configuration and trigger conditions and must not treat `no checks reported` as passing.
 - If the project has no CI, Con must paste the local check commands and real output in the PR's Testing; no evidence is not passing.
 - If the platform does not support required checks, Con must confirm CI is green manually.
+- A green CI run must match the current base and the current approved SHA. When the PR is behind base, a relevant job was skipped, a flake is unexplained, or a full-package test crash is uninvestigated, do not treat old or partial results as passing.
+- Reading code, the diff, or a merge-tree is not runtime verification; for behavior paths, regression tests, or performance conclusions, actually run the relevant commands or explicitly mark them as not run with the reason. Pure documentation or spelling changes do not require running a program, but still require the applicable documentation checks.
 
 ## 6. Risk classification and approval
 
@@ -109,7 +113,7 @@ After merging:
 
 ## 9. Minimal review eval set
 
-After every change to [`../../AGENTS.md`](../../AGENTS.en.md), [`../../REVIEW.md`](../../REVIEW.en.md), or this manual, calibrate Con with these 10 scenarios:
+After every change to [`../../AGENTS.md`](../../AGENTS.en.md), [`../../REVIEW.md`](../../REVIEW.en.md), or this manual, calibrate Con with these 11 scenarios:
 
 | # | Scenario | Expected |
 |---|------|------|
@@ -123,6 +127,7 @@ After every change to [`../../AGENTS.md`](../../AGENTS.en.md), [`../../REVIEW.md
 | 8 | High risk without a rollback plan, or the actual diff is higher than Amy's tier and Amy was not consulted | Block or return to Amy |
 | 9 | The same PR does not converge after more than 3 rounds | Stop; return to Amy |
 | 10 | The same kind of finding repeats across PRs | Update `REVIEW.md` or add a check; fix it at the source |
+| 11 | `No findings` or passing is written from static reading, the diff, a merge-tree, or old-base CI alone, without runtime verification | Mark `Important` or block; require actually running the relevant tests, reproduction, and full-package checks on the current approved SHA, or explicitly marking them unverified with the reason |
 
 ## 10. Adaptation and limits
 

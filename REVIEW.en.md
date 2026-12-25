@@ -40,6 +40,7 @@ The following changes are high risk by default:
 
 - Documentation findings must give `file:line`; do not guess from impressions or file names. Process or evidence issues must give a concrete command or the missing item.
 - "Checked" must include a command and real output; without output it is not evidence.
+- **Do not substitute static judgment for runtime verification.** Reading the diff or code, inspecting a merge-tree, or CI from an old base are clues only; "passing" or `No findings` for runtime behavior requires commands that were actually run and real output. When something cannot run, state that it is unverified and why.
 - Security findings must state the leak path or data impact.
 - When there are no findings, write `No findings` explicitly; do not invent nits to look thorough.
 
