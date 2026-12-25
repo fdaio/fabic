@@ -20,6 +20,7 @@ Con does not trust "done" narratives, only evidence Con can reproduce.
 4. Behavior changes must have tests; run acceptance testing per the "Acceptance testing" section below.
 5. Check the actual diff against the risk tier Amy declared; on escalation, stop and return to Amy.
 6. Record the current `headRefOid` as the approved SHA.
+7. **Do not substitute static judgment for runtime verification.** The diff, code, merge-tree, and CI results from an old base are clues only; behavior paths, regression tests, and full-package tests must actually run on the current approved SHA and keep their output. When something cannot run, mark it unverified with the reason; do not write it as passing.
 
 ## Review checklist
 
@@ -27,6 +28,7 @@ Before creating a PR, Con must confirm all of the following:
 
 - [ ] Read the target repository's `REVIEW.md` (if present), Amy's task record, and the PR description; the diff matches the scope with no extra changes
 - [ ] Ran the project's check commands independently in the task worktree and kept the output
+- [ ] Changes that affect runtime behavior actually ran behavior paths, regression tests, and full-package tests on the current approved SHA; static reading, a merge-tree, or old CI results did not replace runtime verification
 - [ ] Commit messages accurately describe why the change was made
 - [ ] No leftover debug code, temporary comments, or hardcoded secrets
 - [ ] Security review complete; no unresolved security risks or `Security` findings
@@ -131,6 +133,7 @@ If the project is not `Environment Ready`, the environment is unavailable, or it
 - Con must personally re-run build, tests, and lint; do not rely only on Bob's output or CI.
 - Con checks Amy's acceptance criteria one by one; the PR description's `Testing` uses the "acceptance item -> evidence" format.
 - Passing automated tests does not equal passing acceptance; behavior changes must have corresponding manual verification evidence.
+- Do not substitute static judgment for runtime verification. For changes that affect runtime behavior, Bob's reproduction/fix evidence and Con's acceptance must both have actual run records; where feasible, a bug fix shows failure before the fix and a pass after it. Skipped CI jobs, flakes, uninvestigated full-package crashes, or green runs from an old base do not count as passing; when something cannot run in this environment, mark it unverified and state why.
 
 ### Rounds and coverage
 

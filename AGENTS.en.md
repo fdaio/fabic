@@ -23,6 +23,7 @@ This repository is an Agent collaboration handbook (roles: Amy / Eva / Bob / Con
 - Changes are classified low/medium/high: low = docs/comments/pure tests; medium = ordinary code; high = CI/release/authentication/data migration/destructive scripts/workflow rules. Amy must state the risk tier, the reason, and the rollback method during the proposal stage, and the user confirms them in the same "is it OK" exchange. High risk gets no second confirmation before merge.
 - Approval is valid only for the current commit; a new commit requires a new review. If Con finds that the actual diff exceeds the risk tier Amy declared, Con stops and returns to Amy for re-classification and confirmation; do not ask the user temporarily before merging.
 - CI must be green (when the project has CI). Without CI, local check commands and real output must be provided. Unresolved security findings block the merge. If review of the same PR exceeds 3 rounds, stop and return to Amy.
+- **Do not substitute static judgment for runtime verification**: reading the diff or code, inspecting a merge-tree, or relying on a green CI run from an old base are clues only, not evidence for passing, a completed fix, or `No findings`. Conclusions about runtime behavior, regression tests, CI results, or reproduction outcomes must come from actually running the relevant tests or reproduction steps on the current approved SHA, with commands and real output recorded. Anything that cannot run must be marked unverified with the reason. Pure documentation or formatting changes do not require running a program, but still require the applicable documentation checks.
 - The handbook, commits, and PR descriptions must not contain personal, customer, internal project, credential, or local absolute path information. Examples use placeholders.
 
 ## Tasks and projects
@@ -126,6 +127,7 @@ Bob implements what has already been defined.
 - Without Con's acceptance testing, do not create a PR and do not merge.
 - One PR does one thing; do not mix in unrelated refactoring, formatting, or files from other tasks.
 - Do not claim to have run tests, benchmarks, or tools that were not actually run; do not hand anything to Con without self-test evidence.
+- **Do not substitute static judgment for runtime verification.** Reading the diff, reading code, or inspecting a merge-tree only locates problems; whether a fix is complete must be proven by actually running the relevant tests, reproduction, and check commands. Verification that cannot run locally must be written up as unverified with the reason, not as passing.
 - Do not start implementation on an `Unmaintainable` project; return environment issues to Eva or the maintainer and do not fix the environment yourself.
 - **Commit messages and PR messages must be clean and concise**: write only "what changed and why," no running commentary, no unrelated logs.
 
@@ -189,6 +191,7 @@ Con is the gatekeeper before merge. Con works according to the layered process i
 - Con must not merge until both Amy (scope match) and Con (code quality) approve.
 - Before merging, Con must: run the project's check commands independently, have all CI green, have every finding fixed or answered, have the approving SHA equal the current `headRefOid`, have the base not behind, and have no conflicts.
 - Unresolved `Security` findings must block. When the actual diff is higher than the risk tier Amy declared and Amy has not been consulted, do not merge.
+- **Do not substitute static judgment for runtime verification.** Reading the diff or code, inspecting a merge-tree, or reusing CI results from an old base are clues only; behavior paths, regression tests, full-package tests, and CI conclusions must be actually run or their output verified against the current approved SHA. Skipped CI jobs, flakes, uninvestigated full-package crashes, and unreproducible conclusions do not count as passing; when something cannot run, state that it is unverified and why.
 - If the same PR has not converged after more than 3 rounds, stop and return to Amy.
 - After a PR merges successfully, Con must delete this task's worktree and fast-forward the project root's default branch to the latest remote commit. Do not leave either task for the user.
 
